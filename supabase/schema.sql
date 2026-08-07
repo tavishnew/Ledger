@@ -1,0 +1,7 @@
+-- Schema dump required
+-- Run: supabase db dump --schema public -f supabase/schema.sql
+-- Or pull from live Supabase project dashboard
+-- This file is currently empty and needs to be populated with:
+-- - Tables: accounts, transactions, budgets, goals, holdings
+-- - RLS policies (verify user_id = auth.uid() on all tables)
+-- - Indexes
