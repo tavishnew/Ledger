@@ -33,15 +33,18 @@ serve(async (req) => {
       { data: goals },
       { data: holdings },
     ] = await Promise.all([
-      supabaseClient.from('accounts').select('balance').eq('user_id', userId),
+      supabaseClient.from('accounts').select('balance, type').eq('user_id', userId),
       supabaseClient.from('transactions').select('amount, occurred_at, category').eq('user_id', userId),
       supabaseClient.from('budgets').select('*').eq('user_id', userId),
       supabaseClient.from('goals').select('*').eq('user_id', userId),
       supabaseClient.from('holdings').select('*').eq('user_id', userId),
     ])
 
-    // Total balance
-    const totalBalance = accounts?.reduce((sum: number, a) => sum + Number(a.balance), 0) ?? 0
+    // Total balance - subtract Credit type balances (debt)
+    const totalBalance = accounts?.reduce((sum: number, a) => {
+      const balance = Number(a.balance)
+      return a.type === 'Credit' ? sum - balance : sum + balance
+    }, 0) ?? 0
 
     // Cashflow (last 6 months)
     const now = new Date()

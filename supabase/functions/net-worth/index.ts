@@ -29,11 +29,15 @@ serve(async (req) => {
       { data: accounts },
       { data: holdings },
     ] = await Promise.all([
-      supabaseClient.from('accounts').select('balance').eq('user_id', userId),
+      supabaseClient.from('accounts').select('balance, type').eq('user_id', userId),
       supabaseClient.from('holdings').select('shares, cost_basis, last_price_cents').eq('user_id', userId),
     ])
 
-    const cash = accounts?.reduce((sum: number, a) => sum + Number(a.balance), 0) ?? 0
+    // Cash balance - subtract Credit type balances (debt)
+    const cash = accounts?.reduce((sum: number, a) => {
+      const balance = Number(a.balance)
+      return a.type === 'Credit' ? sum - balance : sum + balance
+    }, 0) ?? 0
 
     const portfolioValue = holdings?.reduce((sum: number, h) => {
       const price = h.last_price_cents ? h.last_price_cents / 100 : Number(h.cost_basis)
