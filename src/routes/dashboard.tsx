@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link, redirect } from "@tanstack/react-router";
 import { Bell, Plus, Search, LogOut, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -19,7 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { onAuthChange, getCurrentUser, logOut, type User } from "@/lib/supabase";
+import { onAuthChange, getCurrentUser, logOut, supabase, type User } from "@/lib/supabase";
 
 interface Notification {
   id: number;
@@ -30,6 +30,12 @@ interface Notification {
 }
 
 export const Route = createFileRoute("/dashboard")({
+  beforeLoad: async () => {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) {
+      throw redirect({ to: '/signin' })
+    }
+  },
   component: DashboardLayout,
 });
 
@@ -51,20 +57,11 @@ function DashboardLayout() {
     async function initAuth() {
       const currentUser = await getCurrentUser();
       if (!mounted) return;
-
-      if (!currentUser) {
-        navigate({ to: "/signin" });
-        return;
-      }
       setUser(currentUser);
 
       unsubscribe = onAuthChange((u) => {
         if (!mounted) return;
-        if (!u) {
-          navigate({ to: "/signin" });
-        } else {
-          setUser(u);
-        }
+        setUser(u);
       });
     }
 
@@ -73,7 +70,7 @@ function DashboardLayout() {
       mounted = false;
       if (unsubscribe) unsubscribe();
     };
-  }, [navigate]);
+  }, []);
 
   const handleSignOut = async () => {
     await logOut();
@@ -134,13 +131,13 @@ function DashboardLayout() {
                 <DropdownMenuTrigger asChild>
                   <Avatar className="h-9 w-9 border border-border cursor-pointer">
                     <AvatarFallback className="bg-teal/20 text-sm font-bold text-teal">
-                      {user?.displayName?.charAt(0) ?? "U"}
+                      {user?.email?.charAt(0).toUpperCase() ?? "U"}
                     </AvatarFallback>
                   </Avatar>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-48" align="end" sideOffset={8}>
                   <div className="px-3 py-2 border-b border-border">
-                    <p className="text-sm font-medium">{user?.displayName ?? "User"}</p>
+                    <p className="text-sm font-medium">{user?.email?.split('@')[0] ?? "User"}</p>
                     <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                   </div>
                   <DropdownMenuItem asChild>
