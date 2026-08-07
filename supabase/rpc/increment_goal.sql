@@ -4,6 +4,7 @@ create or replace function increment_goal(goal_id uuid, amount integer)
 returns jsonb
 language plpgsql
 security definer
+set search_path = public
 as $$
 declare
   result jsonb;
