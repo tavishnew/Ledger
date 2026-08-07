@@ -73,10 +73,20 @@ serve(async (req) => {
     const thisMonthIn = cashflow.find(c => c.month === thisMonth)?.in ?? 0
     const thisMonthOut = cashflow.find(c => c.month === thisMonth)?.out ?? 0
 
-    // Budgets with spending
+    // Budgets with spending - compute spent from transactions
     const budgetsWithSpent = budgets?.map((b) => {
       const total = b.total_cents / 100
-      const spent = b.spent ?? 0
+      // Compute spent by summing transactions matching this budget's category/label
+      // within the budget's period_month, summing only negative (expense) amounts
+      const spent = transactions?.reduce((sum: number, t) => {
+        const txDate = new Date(t.occurred_at)
+        const budgetMonth = new Date(b.period_month)
+        const matchesCategory = t.category === b.label
+        const matchesMonth = txDate.getMonth() === budgetMonth.getMonth() && 
+                            txDate.getFullYear() === budgetMonth.getFullYear()
+        const isExpense = Number(t.amount) < 0
+        return (matchesCategory && matchesMonth && isExpense) ? sum + Math.abs(Number(t.amount)) : sum
+      }, 0) ?? 0
       const pct = total > 0 ? Math.round((spent / total) * 100) : 0
       return { ...b, total, spent, pct }
     }) ?? []
