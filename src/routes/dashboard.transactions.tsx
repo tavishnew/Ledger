@@ -242,7 +242,10 @@ function TransactionsPage() {
                   step="0.01"
                   placeholder="25.00"
                   value={formData.amount / 100}
-                  onChange={(e) => setFormData({ ...formData, amount: Math.round(Number(e.target.value) * 100) || 0 })}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setFormData({ ...formData, amount: value === '' ? 0 : Math.round(Number(value) * 100) })
+                  }}
                   required
                 />
               </div>

@@ -195,7 +195,10 @@ function GoalsPage() {
                 step="0.01"
                 placeholder="5000.00"
                 value={formData.target_cents / 100}
-                onChange={(e) => setFormData({ ...formData, target_cents: Math.round(Number(e.target.value) * 100) || 0 })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData({ ...formData, target_cents: value === '' ? 0 : Math.round(Number(value) * 100) })
+                }}
                 required
               />
             </div>

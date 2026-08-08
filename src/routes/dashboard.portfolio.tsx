@@ -377,7 +377,10 @@ function PortfolioPage() {
                   min="0"
                   placeholder="10"
                   value={formData.shares}
-                  onChange={(e) => setFormData({ ...formData, shares: Number(e.target.value) || 0 })}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setFormData({ ...formData, shares: value === '' ? '' : Number(value) })
+                  }}
                   required
                 />
               </div>
@@ -390,7 +393,10 @@ function PortfolioPage() {
                   min="0"
                   placeholder="150.00"
                   value={formData.cost_basis}
-                  onChange={(e) => setFormData({ ...formData, cost_basis: Number(e.target.value) || 0 })}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setFormData({ ...formData, cost_basis: value === '' ? '' : Number(value) })
+                  }}
                   required
                 />
               </div>
@@ -404,7 +410,10 @@ function PortfolioPage() {
                 min="0"
                 placeholder="175.00"
                 value={formData.last_price_cents / 100}
-                onChange={(e) => setFormData({ ...formData, last_price_cents: Math.round(Number(e.target.value) * 100) || 0 })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData({ ...formData, last_price_cents: value === '' ? 0 : Math.round(Number(value) * 100) })
+                }}
               />
             </div>
             <DialogFooter>

@@ -205,7 +205,10 @@ function BudgetsPage() {
                 step="0.01"
                 placeholder="500.00"
                 value={formData.total_cents / 100}
-                onChange={(e) => setFormData({ ...formData, total_cents: Math.round(Number(e.target.value) * 100) || 0 })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData({ ...formData, total_cents: value === '' ? 0 : Math.round(Number(value) * 100) })
+                }}
                 required
               />
             </div>

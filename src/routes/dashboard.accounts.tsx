@@ -206,7 +206,10 @@ function AccountsPage() {
                 step="0.01"
                 placeholder="0.00"
                 value={formData.balance}
-                onChange={(e) => setFormData({ ...formData, balance: Number(e.target.value) || 0 })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData({ ...formData, balance: value === '' ? '' : Number(value) })
+                }}
               />
             </div>
             <div className="space-y-2">
