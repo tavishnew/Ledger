@@ -75,6 +75,25 @@ function PortfolioPage() {
     last_price_cents: 0,
   });
 
+  const fetchStockData = async (ticker: string) => {
+    const apiKey = import.meta.env['VITE_FINHUB_API_KEY'];
+    if (!apiKey || !ticker) return;
+
+    try {
+      const response = await fetch(`https://finnhub.io/api/v1/quote?symbol=${ticker}&token=${apiKey}`);
+      const data = await response.json();
+      
+      if (data.c) {
+        setFormData(prev => ({
+          ...prev,
+          last_price_cents: Math.round(data.c * 100)
+        }));
+      }
+    } catch (error) {
+      console.error('Failed to fetch stock data:', error);
+    }
+  };
+
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["dashboard-summary"],
     queryFn: () => api.dashboard.summary(),
@@ -335,14 +354,26 @@ function PortfolioPage() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="ticker">Ticker</Label>
-              <Input
-                id="ticker"
-                placeholder="AAPL"
-                value={formData.ticker}
-                onChange={(e) => setFormData({ ...formData, ticker: e.target.value.toUpperCase() })}
-                required
-                maxLength={10}
-              />
+              <div className="flex gap-2">
+                <Input
+                  id="ticker"
+                  placeholder="AAPL"
+                  value={formData.ticker}
+                  onChange={(e) => setFormData({ ...formData, ticker: e.target.value.toUpperCase() })}
+                  required
+                  maxLength={10}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => fetchStockData(formData.ticker)}
+                  disabled={!formData.ticker}
+                  title="Fetch current price"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
